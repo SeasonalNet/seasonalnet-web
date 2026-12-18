@@ -243,7 +243,7 @@ function requiredIntegrityFindings(absolutePath, relativePath, source, configCac
 
   if (relativePath === ".forgejo/workflows/ci.yml") {
     for (const target of ["quality", "build"]) {
-      if (!new RegExp(`run:\\s*make\\s+${target}\\b`).test(source)) {
+      if (!new RegExp(`\\brun:[^\\n]*\\bmake\\s+${target}\\b`).test(source)) {
         findings.push({
           category: "ci",
           label: `Forgejo CI does not run make ${target}`,

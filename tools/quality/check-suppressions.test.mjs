@@ -143,6 +143,24 @@ describe("anti-suppression checker", () => {
     })
   })
 
+  it("accepts shell prefixes on governed CI gate steps", () => {
+    const root = createRoot()
+    zeroBaseline(root)
+    write(
+      root,
+      ".forgejo/workflows/ci.yml",
+      [
+        "steps:\n",
+        "  - name: Run governed quality gate\n",
+        "    run: umask 0022 && make quality\n",
+        "  - name: Build all applications\n",
+        "    run: umask 0022 && make build-ci\n",
+      ].join(""),
+    )
+
+    expect(scanRepository(root).filter(({ category }) => category === "ci")).toHaveLength(0)
+  })
+
   it("rejects an upward ceiling change", () => {
     const root = createRoot()
     zeroBaseline(root, { typescript: 1 })
