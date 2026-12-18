@@ -23,6 +23,8 @@ audit:
     - GHSA-gcqx-w48m-w2h4  
 
 overrides:
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
   minimatch@<11.0.1: ^11.0.1
+  minimatch@>=7.4.0 <=11.0.7: ^11.0.8
   vite@>=8.2.0 <=8.2.3: ^8.2.4
   zod@<4.6.6: ^4.6.6
