@@ -6,13 +6,16 @@ APP ?= www
 .DEFAULT_GOAL := quality
 .NOTPARALLEL: ci
 
-.PHONY: install dev quality supply-chain build build-ci ci test test-watch
+.PHONY: install dev sync quality supply-chain build build-ci ci test test-watch
 
 install:
 	$(PNPM) install --frozen-lockfile
 
 dev:
 	$(PNPM) --filter @seasonalnet/$(APP) dev
+
+sync:
+	$(PNPM) --filter @seasonalnet/docs docs:sync
 
 quality:
 	$(PNPM) run quality

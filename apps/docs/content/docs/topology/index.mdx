@@ -87,9 +87,35 @@ Main LAN (192.168.1.0/24 + native ISP IPv6)
     |       |-- `arctic` (VMID 116, 192.168.1.24)
     |       `-- `meteor` (VMID 103, 192.168.1.25)
     |
+    |-- SN-RK-2 (planned; not yet connected)
+    |       |-- SeasonalNet-TOR1 (planned N3K-C3172PQ-XL)
+    |       |       |-- 20 Gbps fiber LACP upstream to DSW1 network module
+    |       |       `-- 20 Gbps DAC LACP to SeasonalR640
+    |       |-- SeasonalNet-MSW1 (planned WS-C3850-48PW-S)
+    |       |       `-- independent 2 Gbps fiber LACP upstream to DSW1
+    |       `-- SeasonalR640 (installed, not in service; PVE 192.168.1.32; iDRAC 10.41.0.10)
+    |
     `-- SeasonalNet-NP-R1 (192.168.1.54)
             `-- non-production lab router; no production VLAN gateway role
 ```
+
+---
+
+## Planned SN-RK-2 topology
+
+`SN-RK-2` is not yet connected to the active SeasonalNet fabric. SeasonalR640 is installed in the rack but remains out of service until the planned switching and fiber paths are available. The server has `192.168.1.32` assigned for Proxmox VE and `10.41.0.10` assigned to iDRAC on BMC-MGMT/VLAN 41. TOR1 and MSW1 do not yet have documented production or management addresses.
+
+| Device / path | Planned role | Planned connectivity | State |
+|---|---|---|---|
+| SeasonalNet-TOR1 (`N3K-C3172PQ-XL`) | High-speed top-of-rack switching | Fiber LACP bundle to DSW1's network module; 20 Gbps aggregate capacity | Planned; awaiting arrival |
+| SeasonalNet-MSW1 (`WS-C3850-48PW-S`) | 1 GbE copper/RJ45 access for BMCs and other older rack devices | Independent two-member 1 GbE fiber LACP bundle directly to DSW1; 2 Gbps aggregate capacity | Planned; awaiting arrival |
+| SeasonalR640 ↔ TOR1 | Server data path | Two 10 GbE DAC links in an LACP bundle; 20 Gbps aggregate capacity | Server installed but path not active |
+
+TOR1 has 48 fixed 1/10 GbE SFP+ ports and six fixed 40 GbE QSFP+ ports; each QSFP+ port also supports four 10 GbE breakout lanes. The initial DSW1 LACP uplink will use two of the 48 SFP+ downlink ports, leaving all six QSFP+ ports unused initially. MSW1 has 48 fixed 1 GbE copper/RJ45 downlinks plus four 1 GbE SFP network-module ports. Exact uplink and server-facing port assignments remain reserved in the scaffolded port maps.
+
+All Catalyst 3850 switches in this topology have an independent rear 1 GbE RJ45 management port (`Gi0/0`), and TOR1 has an equivalent `mgmt0` port. These dedicated management ports are not part of the initial design; the existing DSW1 and ASW1 rear management ports are also currently unused.
+
+SeasonalNet-DSW1 will remain the Layer-3 distribution core and continue to own the routed VLAN boundaries. TOR1 is not replacing DSW1's distribution role in the current plan. MSW1's DSW1 uplink is independent of TOR1 rather than traversing the top-of-rack switch.
 
 ---
 
@@ -101,8 +127,8 @@ Main LAN (192.168.1.0/24 + native ISP IPv6)
 | `192.168.1.2` – `192.168.1.5` | Network infrastructure / reserved infrastructure |
 | `192.168.1.6` – `192.168.1.22` | Service addresses and reserved former service assignments |
 | `192.168.1.23` – `192.168.1.29` | Current consolidated services and reserved future service VMs |
-| `192.168.1.30` – `192.168.1.39` | Hypervisors and reserved server infrastructure; `.32`/`.33` are free after BMC migration to VLAN 41 |
-| `192.168.1.40` – `192.168.1.49` | Admin workstations and CI runner hosts |
+| `192.168.1.30` – `192.168.1.39` | Hypervisors and reserved server infrastructure; `.32` is assigned to SeasonalR640 and `.33` remains free after BMC migration to VLAN 41 |
+| `192.168.1.40` – `192.168.1.49` | Admin workstations and CI runner hosts; Onyx uses `.43` |
 | `192.168.1.50` – `192.168.1.99` | Static non-server devices |
 | `192.168.1.100` – `192.168.1.254` | DHCP clients |
 

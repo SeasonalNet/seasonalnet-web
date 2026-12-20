@@ -66,13 +66,21 @@ The current first dedicated control-plane daemon is `pbx-controld`, hosted on `m
 
 These include VM hosts, network topology, observability checks, backup systems, storage systems, database services, Docker/container services, sandbox execution services, VPN services, and supporting operational tooling.
 
-SeasonalR230 and SeasonalR340 are the active Proxmox hosts. SeasonalR230 hosts the consolidated `moon` service VM plus SeasonalPBX and SeasonalWX. SeasonalR340 hosts the `arctic` backup VM and the `meteor` VM.
+SeasonalR230 and SeasonalR340 are the active principal Proxmox hosts. SeasonalR230 hosts the consolidated `moon` service VM plus SeasonalPBX and SeasonalWX. SeasonalR340 hosts the `arctic` backup VM and the `meteor` VM.
+
+SeasonalR640 is installed in `SN-RK-2` but is not yet in service because that rack is not connected to the active SeasonalNet switching fabric. Its assigned Proxmox VE address is `192.168.1.32`, and its iDRAC uses `10.41.0.10` on BMC-MGMT/VLAN 41. Its planned server path is a two-member 10 GbE DAC LACP bundle, providing 20 Gbps aggregate capacity to the planned SeasonalNet-TOR1 switch.
 
 The active R230 service fleet is `moon` (100), SeasonalPBX (106) and SeasonalWX (107). The active R340 support VM set is `arctic` (VMID 116) and `meteor` (103).
 
 SeasonalMonitor is the current observability spine for infrastructure reachability, dashboards, SNMP, and Redfish collection. Grafana is exposed publicly at `grafana.seasonalnet.org` through `moon` with Authentik OAuth/OIDC; Prometheus remains a private backend service.
 
-Slate (`192.168.1.40`) is the primary admin/development workstation and Teal (`192.168.1.41`) is the secondary admin/build workstation. Both run Fedora Linux 45 KDE Plasma Edition and provide normal Forgejo CI capacity. Cobalt (`192.168.1.42`) also runs Fedora 45 KDE, but currently serves only as the opt-in slow CI host. None of these systems is a production deployment host.
+Onyx (`192.168.1.43`) is the primary admin/development workstation and is attached to SeasonalNet-SW3 `Gi0/1`. Slate (`192.168.1.40`) is the secondary/portable workstation and is attached to SeasonalNet-ASW1 `Gi1/0/18`; Teal (`192.168.1.41`) is the remaining admin/build workstation. Slate and Teal provide normal Forgejo CI capacity. Cobalt (`192.168.1.42`) serves only as the opt-in slow CI host. All four workstations run Fedora Linux 45 KDE Plasma Edition, and none is a production deployment host.
+
+### Planned SN-RK-2 switching
+
+SeasonalNet-TOR1, a Cisco `N3K-C3172PQ-XL`, is planned as the high-speed top-of-rack switch for `SN-RK-2`. It will connect directly to SeasonalNet-DSW1 through a fiber LACP bundle with 20 Gbps aggregate capacity. SeasonalNet-TOR1 is not planned to replace DSW1 as the distribution core at this stage; DSW1 will retain the Layer-3 distribution role.
+
+SeasonalNet-MSW1, a Cisco `WS-C3850-48PW-S`, is planned for older 1 GbE copper/RJ45 rack devices such as BMCs so that they do not consume TOR1's high-speed capacity. MSW1 will have its own direct two-member 1 GbE fiber LACP bundle to DSW1, providing 2 Gbps aggregate capacity independently of TOR1.
 
 ## Network addressing model
 

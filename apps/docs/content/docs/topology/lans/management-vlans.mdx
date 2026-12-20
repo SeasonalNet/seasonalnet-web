@@ -8,7 +8,7 @@ description: "Topology documentation for the management VLAN segments."
 - **CME-MGMT:** `10.42.0.0/24`, `fd97:418:22dd:42::/64` (VLAN 42)
 - **HOST-MGMT:** `10.43.0.0/24`, `fd97:418:22dd:43::/64` (VLAN 43)
 - **Gateway owner:** SeasonalNet-DSW1
-- **Last updated:** 2026-09-12
+- **Last updated:** 2026-12-20
 
 ---
 
@@ -74,18 +74,40 @@ SeasonalCME-R1 keeps its call-control/service identity on Voice VLAN 10 at `10.1
 
 ## BMC-MGMT
 
-The two production PowerEdge BMCs were migrated from Main LAN to VLAN 41 on 2026-08-11.
+The R230 and R340 production PowerEdge BMCs were migrated from Main LAN to VLAN 41 on 2026-08-11. SeasonalR640 also has an assigned iDRAC address on this segment, although `SN-RK-2` is not yet connected to the active fabric.
 
 | Address | Device | Attachment | Notes |
 |---|---|---|---|
+| `10.41.0.10` | SeasonalR640-iDRAC | Planned through SeasonalNet-MSW1 in `SN-RK-2` | Dell PowerEdge R640 iDRAC; address assigned but rack path not active |
 | `10.41.0.32` | SeasonalR230-iDRAC | ASW1 `Gi1/0/10`, access VLAN 41 | Dell PowerEdge R230 iDRAC8 |
 | `10.41.0.33` | SeasonalR340-iDRAC | ASW1 `Gi1/0/12`, access VLAN 41 | Dell PowerEdge R340 iDRAC9 |
 
-The corresponding Main-LAN addresses `192.168.1.32` and `192.168.1.33` are free again. The Proxmox host interfaces remain on Main LAN at `192.168.1.30` and `192.168.1.31`.
+The former R230 iDRAC Main-LAN address `192.168.1.32` has been reassigned to SeasonalR640's Proxmox VE interface. The former R340 iDRAC address `192.168.1.33` remains free. The R230 and R340 Proxmox host interfaces remain on Main LAN at `192.168.1.30` and `192.168.1.31`.
 
 The BMCs currently use IPv4 only. The VLAN 41 ULA and DSW1 IPv6 gateway are allocated and routed, but iDRAC IPv6 is disabled until deliberately enabled and documented.
 
 FW4C policy permits the required administrative path and a narrow HTTPS/Redfish monitoring path into BMC-MGMT rather than treating the VLAN as generally reachable from Main LAN.
+
+---
+
+## Planned SN-RK-2 switching and management access
+
+The following switches are planned and have no active management address or production port assignment yet:
+
+| Device | Model | Planned role | Planned upstream |
+|---|---|---|---|
+| SeasonalNet-TOR1 | Cisco `N3K-C3172PQ-XL` | High-speed top-of-rack switching for `SN-RK-2` | Fiber LACP bundle to DSW1's network module; 20 Gbps aggregate capacity |
+| SeasonalNet-MSW1 | Cisco `WS-C3850-48PW-S` | 1 GbE copper/RJ45 access for BMCs and other older rack devices | Independent two-member 1 GbE fiber LACP bundle directly to DSW1; 2 Gbps aggregate capacity |
+
+TOR1 has 48 fixed 1/10 GbE SFP+ ports plus six fixed 40 GbE QSFP+ ports. Each QSFP+ port can instead operate as four 10 GbE breakout lanes. The initial DSW1 uplink will consume two of TOR1's SFP+ downlink ports rather than any QSFP+ port; exact port assignments remain reserved.
+
+MSW1 has 48 fixed 1 GbE copper/RJ45 downlink ports plus a four-port 1 GbE SFP network module like ASW1's. Two network-module ports will eventually form the independent DSW1 LACP uplink, but all four remain reserved pending final assignment. Complete reserved port-map scaffolds are maintained for [TOR1](/docs/topology/lans/seasonalcme#seasonalnet-tor1-planned-port-map) and [MSW1](/docs/topology/lans/seasonalcme#seasonalnet-msw1-planned-port-map).
+
+Every Catalyst 3850 in this topology has an independent rear 1 GbE RJ45 management interface (`Gi0/0`), and TOR1 has the equivalent independent `mgmt0` interface. These ports are not used initially. DSW1 and ASW1 also have their rear management ports unused in the current active topology.
+
+SeasonalR640 is already installed in `SN-RK-2` but remains out of service. Its Proxmox VE address is `192.168.1.32`, and its iDRAC address is `10.41.0.10`. Its planned data path is two 10 GbE DAC links in an LACP bundle to TOR1, providing 20 Gbps aggregate capacity. Future switch-management addresses must be documented before activation rather than inferred from existing assignments.
+
+TOR1 will not replace SeasonalNet-DSW1's Layer-3 distribution role in the current design. DSW1 will continue to own the routed management SVIs and distribution boundary.
 
 ---
 

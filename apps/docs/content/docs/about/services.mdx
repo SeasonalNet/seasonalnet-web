@@ -105,6 +105,18 @@ SeasonalR340 is the Dell PowerEdge R340 Proxmox host at `192.168.1.31`, with iDR
 
 Boundary: `arctic` is the backup service VM, `meteor` is the storage service VM, and SeasonalR340 is the hypervisor. Do not document PBS or NAS services as running directly on the R340 host.
 
+### SeasonalR640 and planned SN-RK-2 switching
+
+Role: future compute and switching capacity in `SN-RK-2`.
+
+SeasonalR640 is physically installed in `SN-RK-2` but is not yet in service because the rack does not yet have its planned connection to the active SeasonalNet fabric. Its assigned Proxmox VE address is `192.168.1.32`, and its iDRAC address is `10.41.0.10` on BMC-MGMT/VLAN 41. The server is planned to connect to SeasonalNet-TOR1 through two 10 GbE DAC links in an LACP bundle, providing 20 Gbps aggregate capacity.
+
+SeasonalNet-TOR1 is a planned Cisco `N3K-C3172PQ-XL` high-speed top-of-rack switch. Its planned upstream is a fiber LACP bundle to SeasonalNet-DSW1 with 20 Gbps aggregate capacity.
+
+SeasonalNet-MSW1 is a planned Cisco `WS-C3850-48PW-S` access switch for older 1 GbE copper/RJ45 rack devices, including BMC-class management attachments, so those devices do not consume TOR1 capacity. MSW1 will connect directly and independently to DSW1 through two 1 GbE fiber links in an LACP bundle, providing 2 Gbps aggregate capacity.
+
+Boundary: TOR1 and MSW1 are planned and awaiting arrival. DSW1 remains the SeasonalNet Layer-3 distribution core; TOR1 is not taking over that role in the current design. SeasonalR640 has assigned PVE and iDRAC addresses but no active service workloads; no production addresses are assigned to TOR1 or MSW1 yet.
+
 ### Retired systems
 
 The older VM named SeasonalWeather is retired and replaced by SeasonalWX at `192.168.1.10`. Keep `SeasonalWeather` as the subsystem/service name, but use `SeasonalWX` for the current VM host.
