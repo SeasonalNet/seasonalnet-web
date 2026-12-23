@@ -21,12 +21,12 @@
     "deps:supply-chain": "pnpm audit signatures && pnpm audit --audit-level moderate"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@types/node": "^20.19.43",
     "@vitest/coverage-v8": "^4.1.12",
-    "eslint": "^9.39.5",
-    "globals": "^17.14.0",
-    "knip": "^6.48.0",
+    "eslint": "^10.0.1",
+    "globals": "^17.15.1",
+    "knip": "^6.57.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
   }
