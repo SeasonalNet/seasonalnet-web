@@ -115,7 +115,7 @@ SeasonalNet-TOR1 is a planned Cisco `N3K-C3172PQ-XL` high-speed top-of-rack swit
 
 SeasonalNet-MSW1 is a planned Cisco `WS-C3850-48PW-S` access switch for older 1 GbE copper/RJ45 rack devices, including BMC-class management attachments, so those devices do not consume TOR1 capacity. MSW1 will connect directly and independently to DSW1 through two 1 GbE fiber links in an LACP bundle, providing 2 Gbps aggregate capacity.
 
-Boundary: TOR1 and MSW1 are planned and awaiting arrival. DSW1 remains the SeasonalNet Layer-3 distribution core; TOR1 is not taking over that role in the current design. SeasonalR640 has assigned PVE and iDRAC addresses but no active service workloads; no production addresses are assigned to TOR1 or MSW1 yet.
+Boundary: TOR1 and MSW1 are installed in `SN-RK-2` but not yet in service, with assigned NET-MGMT management addresses (`10.40.0.6` / `fd97:418:22dd:40::6` and `10.40.0.7` / `fd97:418:22dd:40::7`); neither switch is connected to any part of the fabric yet. DSW1 remains the SeasonalNet Layer-3 distribution core; TOR1 is not taking over that role in the current design. SeasonalR640 has assigned PVE and iDRAC addresses but no active service workloads; no production addresses are assigned to TOR1 or MSW1 yet.
 
 ### Retired systems
 

@@ -88,10 +88,10 @@ Main LAN (192.168.1.0/24 + native ISP IPv6)
     |       `-- `meteor` (VMID 103, 192.168.1.25)
     |
     |-- SN-RK-2 (planned; not yet connected)
-    |       |-- SeasonalNet-TOR1 (planned N3K-C3172PQ-XL)
+    |       |-- SeasonalNet-TOR1 (N3K-C3172PQ-XL; installed, not yet in service)
     |       |       |-- 20 Gbps fiber LACP upstream to DSW1 network module
     |       |       `-- 20 Gbps DAC LACP to SeasonalR640
-    |       |-- SeasonalNet-MSW1 (planned WS-C3850-48PW-S)
+    |       |-- SeasonalNet-MSW1 (WS-C3850-48PW-S; installed, not yet in service)
     |       |       `-- independent 2 Gbps fiber LACP upstream to DSW1
     |       `-- SeasonalR640 (installed, not in service; PVE 192.168.1.32; iDRAC 10.41.0.10)
     |
@@ -103,12 +103,12 @@ Main LAN (192.168.1.0/24 + native ISP IPv6)
 
 ## Planned SN-RK-2 topology
 
-`SN-RK-2` is not yet connected to the active SeasonalNet fabric. SeasonalR640 is installed in the rack but remains out of service until the planned switching and fiber paths are available. The server has `192.168.1.32` assigned for Proxmox VE and `10.41.0.10` assigned to iDRAC on BMC-MGMT/VLAN 41. TOR1 and MSW1 do not yet have documented production or management addresses.
+`SN-RK-2` is not yet connected to the active SeasonalNet fabric. SeasonalR640 is installed in the rack but remains out of service until the planned switching and fiber paths are available. The server has `192.168.1.32` assigned for Proxmox VE and `10.41.0.10` assigned to iDRAC on BMC-MGMT/VLAN 41. TOR1 and MSW1 are installed in the rack but not yet in service, with assigned NET-MGMT management addresses (`10.40.0.6` / `fd97:418:22dd:40::6` and `10.40.0.7` / `fd97:418:22dd:40::7`); neither switch is connected to any part of the fabric yet.
 
 | Device / path | Planned role | Planned connectivity | State |
 |---|---|---|---|
-| SeasonalNet-TOR1 (`N3K-C3172PQ-XL`) | High-speed top-of-rack switching | Fiber LACP bundle to DSW1's network module; 20 Gbps aggregate capacity | Planned; awaiting arrival |
-| SeasonalNet-MSW1 (`WS-C3850-48PW-S`) | 1 GbE copper/RJ45 access for BMCs and other older rack devices | Independent two-member 1 GbE fiber LACP bundle directly to DSW1; 2 Gbps aggregate capacity | Planned; awaiting arrival |
+| SeasonalNet-TOR1 (`N3K-C3172PQ-XL`) | High-speed top-of-rack switching | Fiber LACP bundle to DSW1's network module; 20 Gbps aggregate capacity | Installed in `SN-RK-2` but not yet in service; management address `10.40.0.6` / `fd97:418:22dd:40::6` assigned |
+| SeasonalNet-MSW1 (`WS-C3850-48PW-S`) | 1 GbE copper/RJ45 access for BMCs and other older rack devices | Independent two-member 1 GbE fiber LACP bundle directly to DSW1; 2 Gbps aggregate capacity | Installed in `SN-RK-2` but not yet in service; management address `10.40.0.7` / `fd97:418:22dd:40::7` assigned |
 | SeasonalR640 ↔ TOR1 | Server data path | Two 10 GbE DAC links in an LACP bundle; 20 Gbps aggregate capacity | Server installed but path not active |
 
 TOR1 has 48 fixed 1/10 GbE SFP+ ports and six fixed 40 GbE QSFP+ ports; each QSFP+ port also supports four 10 GbE breakout lanes. The initial DSW1 LACP uplink will use two of the 48 SFP+ downlink ports, leaving all six QSFP+ ports unused initially. MSW1 has 48 fixed 1 GbE copper/RJ45 downlinks plus four 1 GbE SFP network-module ports. Exact uplink and server-facing port assignments remain reserved in the scaffolded port maps.

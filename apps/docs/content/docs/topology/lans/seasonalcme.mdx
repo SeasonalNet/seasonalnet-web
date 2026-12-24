@@ -9,7 +9,7 @@ description: "Voice and management VLAN topology for the SeasonalCME segment"
 - **CME management IPv6 ULA:** `fd97:418:22dd:42::/64`
 - **Voice gateway:** `10.10.0.1` / `fd97:418:22dd:10::1` (SeasonalNet-DSW1 `Vlan10`)
 - **CME management gateway:** `10.42.0.1` / `fd97:418:22dd:42::1` (SeasonalNet-DSW1 `Vlan42`)
-- **Last updated:** 2026-12-20
+- **Last updated:** 2026-12-24
 
 ---
 
@@ -99,8 +99,8 @@ CME-MGMT VLAN 42 uses static infrastructure addressing, and general switch/AP ma
 | FW4C (`Protectli FW4C-RR`) | Production edge firewall/router | Main-LAN outside at `192.168.1.5`; inside transit to DSW1 | Owns upstream firewall/NAT boundary and exchanges routes with DSW1 |
 | SeasonalCME-R1 (`2901-CME-SRST`) | CME router / UC node | ASW1 `Gi1/0/5` trunk to `Gi0/0` | Voice service on native VLAN 10; CME management tagged on VLAN 42; not a default gateway |
 | SeasonalNet-NP-R1 (`1921/K9`) | Non-production lab router | Main-LAN management at `192.168.1.54` | Former SeasonalEDGE-R1; removed from production VLAN routing, NAT, DHCP, and OSPF |
-| SeasonalNet-TOR1 (`N3K-C3172PQ-XL`) | Planned high-speed top-of-rack switch for `SN-RK-2` | Planned fiber LACP bundle to DSW1's network module; 20 Gbps aggregate capacity | Awaiting arrival; will not replace DSW1's distribution role |
-| SeasonalNet-MSW1 (`WS-C3850-48PW-S`) | Planned 1 GbE copper/RJ45 rack access switch | Planned independent two-member 1 GbE fiber LACP bundle directly to DSW1; 2 Gbps aggregate capacity | Awaiting arrival; intended for BMCs and other older 1 GbE rack devices |
+| SeasonalNet-TOR1 (`N3K-C3172PQ-XL`) | High-speed top-of-rack switch for `SN-RK-2` | Planned fiber LACP bundle to DSW1's network module; 20 Gbps aggregate capacity | Installed in `SN-RK-2` but not yet in service; management address `10.40.0.6` / `fd97:418:22dd:40::6` on `Vlan40` assigned; will not replace DSW1's distribution role |
+| SeasonalNet-MSW1 (`WS-C3850-48PW-S`) | 1 GbE copper/RJ45 rack access switch | Planned independent two-member 1 GbE fiber LACP bundle directly to DSW1; 2 Gbps aggregate capacity | Installed in `SN-RK-2` but not yet in service; management address `10.40.0.7` / `fd97:418:22dd:40::7` on `Vlan40` assigned; intended for BMCs and other older 1 GbE rack devices |
 
 The DSW1/ASW1 LACP trunk carries all production access VLANs, except 98. SW3 has a direct fiber trunk to DSW1 and a redundant trunk to ASW1. The planned TOR1 and MSW1 connections will terminate independently on DSW1; exact DSW1 interfaces and carried VLANs have not yet been assigned. DSW1 remains the Layer-3 distribution core.
 
@@ -187,7 +187,7 @@ SeasonalNet-TOR1 provides 48 fixed 1/10 GbE SFP+ ports and six fixed 40 GbE QSFP
 | `Ethernet1/52` | 40 GbE QSFP+ or 4 × 10 GbE breakout | Reserved | Not used for the initial DSW1 uplink |
 | `Ethernet1/53` | 40 GbE QSFP+ or 4 × 10 GbE breakout | Reserved | Not used for the initial DSW1 uplink |
 | `Ethernet1/54` | 40 GbE QSFP+ or 4 × 10 GbE breakout | Reserved | Not used for the initial DSW1 uplink |
-| `mgmt0` | Independent rear 1 GbE RJ45 management | Unused initially | No management-plane attachment assigned |
+| `mgmt0` | Independent rear 1 GbE RJ45 management | Unused | Management uses the `Vlan40` SVI (`10.40.0.6` / `fd97:418:22dd:40::6`), not this port |
 
 ### SeasonalNet-MSW1 planned port map
 

@@ -8,7 +8,7 @@ description: "Topology documentation for the management VLAN segments."
 - **CME-MGMT:** `10.42.0.0/24`, `fd97:418:22dd:42::/64` (VLAN 42)
 - **HOST-MGMT:** `10.43.0.0/24`, `fd97:418:22dd:43::/64` (VLAN 43)
 - **Gateway owner:** SeasonalNet-DSW1
-- **Last updated:** 2026-12-20
+- **Last updated:** 2026-12-24
 
 ---
 
@@ -54,6 +54,8 @@ The network-device management migration to VLAN 40 was completed on 2026-09-12. 
 | `10.40.0.3` / `fd97:418:22dd:40::3` | SeasonalNet-SW3 | `Vlan40` | Compact Phone-LAN/access-switch management |
 | `10.40.0.4` / `fd97:418:22dd:40::4` | SeasonalAP-3602i | `BVI1` | Autonomous AP management; Voice VLAN 10 remains a separate service VLAN |
 | `10.40.0.5` / `fd97:418:22dd:40::5` | SeasonalAP-2702E | `BVI1` | Autonomous AP management; Phone-LAN VLAN 30 remains a separate service VLAN |
+| `10.40.0.6` / `fd97:418:22dd:40::6` | SeasonalNet-TOR1 | `Vlan40` | Top-of-rack management for `SN-RK-2`; installed in `SN-RK-2` but not yet in service; address assigned |
+| `10.40.0.7` / `fd97:418:22dd:40::7` | SeasonalNet-MSW1 | `Vlan40` | Management-switch identity for `SN-RK-2`; installed in `SN-RK-2` but not yet in service; address assigned |
 
 Static network-device management should continue the NET-MGMT allocation rather than placing general infrastructure identities on CME-MGMT.
 
@@ -90,22 +92,22 @@ FW4C policy permits the required administrative path and a narrow HTTPS/Redfish 
 
 ---
 
-## Planned SN-RK-2 switching and management access
+## SN-RK-2 switching and management access
 
-The following switches are planned and have no active management address or production port assignment yet:
+The following switches are installed in `SN-RK-2` but not yet in service: they have power but are not connected to any part of the fabric, and no production port assignments exist yet. Management addresses are assigned:
 
-| Device | Model | Planned role | Planned upstream |
-|---|---|---|---|
-| SeasonalNet-TOR1 | Cisco `N3K-C3172PQ-XL` | High-speed top-of-rack switching for `SN-RK-2` | Fiber LACP bundle to DSW1's network module; 20 Gbps aggregate capacity |
-| SeasonalNet-MSW1 | Cisco `WS-C3850-48PW-S` | 1 GbE copper/RJ45 access for BMCs and other older rack devices | Independent two-member 1 GbE fiber LACP bundle directly to DSW1; 2 Gbps aggregate capacity |
+| Device | Model | Role | Planned upstream | Assigned management address |
+|---|---|---|---|---|
+| SeasonalNet-TOR1 | Cisco `N3K-C3172PQ-XL` | High-speed top-of-rack switching for `SN-RK-2` | Fiber LACP bundle to DSW1's network module; 20 Gbps aggregate capacity | `10.40.0.6` / `fd97:418:22dd:40::6` on `Vlan40` |
+| SeasonalNet-MSW1 | Cisco `WS-C3850-48PW-S` | 1 GbE copper/RJ45 access for BMCs and other older rack devices | Independent two-member 1 GbE fiber LACP bundle directly to DSW1; 2 Gbps aggregate capacity | `10.40.0.7` / `fd97:418:22dd:40::7` on `Vlan40` |
 
 TOR1 has 48 fixed 1/10 GbE SFP+ ports plus six fixed 40 GbE QSFP+ ports. Each QSFP+ port can instead operate as four 10 GbE breakout lanes. The initial DSW1 uplink will consume two of TOR1's SFP+ downlink ports rather than any QSFP+ port; exact port assignments remain reserved.
 
 MSW1 has 48 fixed 1 GbE copper/RJ45 downlink ports plus a four-port 1 GbE SFP network module like ASW1's. Two network-module ports will eventually form the independent DSW1 LACP uplink, but all four remain reserved pending final assignment. Complete reserved port-map scaffolds are maintained for [TOR1](/docs/topology/lans/seasonalcme#seasonalnet-tor1-planned-port-map) and [MSW1](/docs/topology/lans/seasonalcme#seasonalnet-msw1-planned-port-map).
 
-Every Catalyst 3850 in this topology has an independent rear 1 GbE RJ45 management interface (`Gi0/0`), and TOR1 has the equivalent independent `mgmt0` interface. These ports are not used initially. DSW1 and ASW1 also have their rear management ports unused in the current active topology.
+Every Catalyst 3850 in this topology has an independent rear 1 GbE RJ45 management interface (`Gi0/0`), and TOR1 has the equivalent independent `mgmt0` interface. These ports are not used initially; management for all in-band switches, including TOR1, uses the VLAN 40 SVI. DSW1 and ASW1 also have their rear management ports unused in the current active topology.
 
-SeasonalR640 is already installed in `SN-RK-2` but remains out of service. Its Proxmox VE address is `192.168.1.32`, and its iDRAC address is `10.41.0.10`. Its planned data path is two 10 GbE DAC links in an LACP bundle to TOR1, providing 20 Gbps aggregate capacity. Future switch-management addresses must be documented before activation rather than inferred from existing assignments.
+SeasonalR640 is already installed in `SN-RK-2` but remains out of service. Its Proxmox VE address is `192.168.1.32`, and its iDRAC address is `10.41.0.10`. Its planned data path is two 10 GbE DAC links in an LACP bundle to TOR1, providing 20 Gbps aggregate capacity. These management addresses were documented on 2026-12-24; they take effect only when the switches are cabled and brought into service.
 
 TOR1 will not replace SeasonalNet-DSW1's Layer-3 distribution role in the current design. DSW1 will continue to own the routed management SVIs and distribution boundary.
 
