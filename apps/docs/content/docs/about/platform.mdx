@@ -68,7 +68,7 @@ These include VM hosts, network topology, observability checks, backup systems, 
 
 SeasonalR230 and SeasonalR340 are the active principal Proxmox hosts. SeasonalR230 hosts the consolidated `moon` service VM plus SeasonalPBX and SeasonalWX. SeasonalR340 hosts the `arctic` backup VM and the `meteor` VM.
 
-SeasonalR640 is installed in `SN-RK-2` but is not yet in service because that rack is not connected to the active SeasonalNet switching fabric. Its assigned Proxmox VE address is `192.168.1.32`, and its iDRAC uses `10.41.0.10` on BMC-MGMT/VLAN 41. Its planned server path is a two-member 10 GbE DAC LACP bundle, providing 20 Gbps aggregate capacity to the planned SeasonalNet-TOR1 switch.
+SeasonalR640 is installed in `SN-RK-2` but is not yet in service because its two 10 GbE DACs are still pending. Its assigned Proxmox VE address is `192.168.1.32`, and its iDRAC uses `10.41.0.10` on BMC-MGMT/VLAN 41. Its planned server path is a two-member 10 GbE DAC LACP bundle, providing 20 Gbps aggregate capacity to SeasonalNet-TOR1, which is now connected to the active fabric.
 
 The active R230 service fleet is `moon` (100), SeasonalPBX (106) and SeasonalWX (107). The active R340 support VM set is `arctic` (VMID 116) and `meteor` (103).
 
@@ -76,11 +76,11 @@ SeasonalMonitor is the current observability spine for infrastructure reachabili
 
 Onyx (`192.168.1.43`) is the primary admin/development workstation and is attached to SeasonalNet-SW3 `Gi0/1`. Slate (`192.168.1.40`) is the secondary/portable workstation and is attached to SeasonalNet-ASW1 `Gi1/0/18`; Teal (`192.168.1.41`) is the remaining admin/build workstation. Slate and Teal provide normal Forgejo CI capacity. Cobalt (`192.168.1.42`) serves only as the opt-in slow CI host. All four workstations run Fedora Linux 45 KDE Plasma Edition, and none is a production deployment host.
 
-### Planned SN-RK-2 switching
+### SN-RK-2 switching
 
-SeasonalNet-TOR1, a Cisco `N3K-C3172PQ-XL`, is planned as the high-speed top-of-rack switch for `SN-RK-2`. It will connect directly to SeasonalNet-DSW1 through a fiber LACP bundle with 20 Gbps aggregate capacity. SeasonalNet-TOR1 is not planned to replace DSW1 as the distribution core at this stage; DSW1 will retain the Layer-3 distribution role.
+SeasonalNet-TOR1, a Cisco `N3K-C3172PQ-XL`, is the active high-speed top-of-rack switch for `SN-RK-2`. It is connected directly to SeasonalNet-DSW1 through the planned two-member fiber LACP bundle with 20 Gbps aggregate capacity. SeasonalNet-TOR1 is not replacing DSW1 as the distribution core; DSW1 retains the Layer-3 distribution role.
 
-SeasonalNet-MSW1, a Cisco `WS-C3850-48PW-S`, is planned for older 1 GbE copper/RJ45 rack devices such as BMCs so that they do not consume TOR1's high-speed capacity. MSW1 will have its own direct two-member 1 GbE fiber LACP bundle to DSW1, providing 2 Gbps aggregate capacity independently of TOR1.
+SeasonalNet-MSW1, a Cisco `WS-C3850-48PW-S`, is active for older 1 GbE copper/RJ45 rack devices such as BMCs so that they do not consume TOR1's high-speed capacity. Its own direct two-member 1 GbE fiber LACP bundle to DSW1 is awaiting the required GbE SFP optics; the OM3 LC-LC cables are available.
 
 ## Network addressing model
 
