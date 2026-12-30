@@ -46,14 +46,13 @@ describe("SeasonalWeather overview", () => {
   it("combines runtime status and sorts the next scheduled insert", async () => {
     vi.stubGlobal("fetch", vi.fn((input: URL | RequestInfo) => {
       const url = String(input)
-      if (url.endsWith("/v1/health")) return Promise.resolve(Response.json({ ok: true, api: { version: "1" } }))
+      if (url.endsWith("/v1/version")) return Promise.resolve(Response.json({ software_version: "1.4.0" }))
+      if (url.endsWith("/v1/health")) return Promise.resolve(Response.json({ state: "healthy", ready: true }))
       if (url.endsWith("/v1/status")) return Promise.resolve(Response.json({
         mode: "heightened",
         heightened_until: "2026-08-23T12:00:00Z",
         last_product_desc: "Tornado Warning",
         liquidsoap_telnet_reachable: true,
-        live_time_enabled: false,
-        rebroadcast_enabled: true,
         nwws_queue_size: 1,
         cap_queue_size: 2,
         ern_queue_size: 3,
@@ -69,6 +68,9 @@ describe("SeasonalWeather overview", () => {
     await expect(getSeasonalWeatherOverview()).resolves.toMatchObject({
       configured: true,
       reachable: true,
+      apiVersion: "1.4.0",
+      healthOk: true,
+      healthState: "healthy",
       mode: "heightened",
       queueSizes: { nwws: 1, cap: 2, ern: 3 },
       inserts: { active: 2, nextAirAt: "2026-08-23T12:01:00Z" },

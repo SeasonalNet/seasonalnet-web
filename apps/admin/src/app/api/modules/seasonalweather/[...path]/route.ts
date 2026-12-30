@@ -5,6 +5,8 @@ import {
   SeasonalWeatherApiError,
   seasonalWeatherProblemSummary,
   seasonalWeatherApi,
+  seasonalWeatherApiStream,
+  seasonalWeatherPublicFetch,
   type SeasonalWeatherCapability,
 } from "@/lib/server/modules/seasonalweather-api"
 
@@ -16,6 +18,10 @@ type RouteDef = {
   forwardFormData?: boolean
   forwardSearchParams?: boolean
   defaultBody?: unknown
+  /** Stream the upstream response untouched (SSE). */
+  stream?: boolean
+  /** Public upstream endpoint: no token is sent. */
+  public?: boolean
 }
 
 const ROUTES: Record<string, RouteDef> = {
@@ -49,7 +55,7 @@ const ROUTES: Record<string, RouteDef> = {
   },
   "uploads/audio": {
     upstreamPath: "/v1/uploads/audio",
-    capability: "originate",
+    capability: "control",
     methods: ["POST"],
     forwardFormData: true,
   },
@@ -91,6 +97,74 @@ const ROUTES: Record<string, RouteDef> = {
       reason: "Admin UI reload config",
     },
   },
+  "cycle/plan": {
+    upstreamPath: "/v1/cycle/plan",
+    capability: "read",
+    methods: ["GET"],
+    forwardSearchParams: true,
+  },
+  "cycle/preview": {
+    upstreamPath: "/v1/cycle/preview",
+    capability: "read",
+    methods: ["GET"],
+    forwardSearchParams: true,
+  },
+  "segments": {
+    upstreamPath: "/v1/segments",
+    capability: "read",
+    methods: ["GET"],
+    forwardSearchParams: true,
+  },
+  "config/summary": {
+    upstreamPath: "/v1/config/summary",
+    capability: "config",
+    methods: ["GET"],
+  },
+  "config/schema": {
+    upstreamPath: "/v1/config/schema",
+    capability: "config",
+    methods: ["GET"],
+  },
+  "config/effective": {
+    upstreamPath: "/v1/config/effective",
+    capability: "config",
+    methods: ["GET"],
+  },
+  "config/validate": {
+    upstreamPath: "/v1/config/validate",
+    capability: "config",
+    methods: ["POST"],
+    defaultBody: {},
+  },
+  "diagnostics/catalog": {
+    upstreamPath: "/v1/diagnostics/catalog",
+    capability: "read",
+    methods: ["GET"],
+    forwardSearchParams: true,
+  },
+  "diagnostics/active": {
+    upstreamPath: "/v1/diagnostics/active",
+    capability: "read",
+    methods: ["GET"],
+    forwardSearchParams: true,
+  },
+  "diagnostics/history": {
+    upstreamPath: "/v1/diagnostics/history",
+    capability: "read",
+    methods: ["GET"],
+    forwardSearchParams: true,
+  },
+  "events": {
+    upstreamPath: "/v1/events",
+    capability: "read",
+    methods: ["GET"],
+    stream: true,
+  },
+  healthz: { upstreamPath: "/healthz", capability: "read", methods: ["GET"], public: true },
+  readyz: { upstreamPath: "/readyz", capability: "read", methods: ["GET"], public: true },
+  metrics: { upstreamPath: "/metrics", capability: "read", methods: ["GET"], public: true },
+  openapi: { upstreamPath: "/openapi.json", capability: "read", methods: ["GET"], public: true },
+  docs: { upstreamPath: "/docs", capability: "read", methods: ["GET"], public: true },
 }
 
 async function handle(
@@ -120,6 +194,64 @@ async function handle(
     }
   }
 
+  if (!def && path[0] === "segments" && (path.length === 2 || (path.length === 3 && path[2] === "refresh"))) {
+    const segmentKey = path[1]
+    if (!/^[A-Za-z0-9_-]{1,96}$/.test(segmentKey)) {
+      return problemJson({
+        type: "/problems/bad-request",
+        title: "Bad request",
+        status: 400,
+        detail: "Unsupported SeasonalWeather segment key.",
+      })
+    }
+    def = path.length === 3
+      ? {
+          upstreamPath: `/v1/segments/${encodeURIComponent(segmentKey)}/refresh`,
+          capability: "control",
+          methods: ["POST"],
+          defaultBody: {},
+        }
+      : {
+          upstreamPath: `/v1/segments/${encodeURIComponent(segmentKey)}`,
+          capability: "read",
+          methods: ["GET"],
+        }
+  }
+
+  if (!def && path[0] === "commands" && path.length === 2) {
+    const commandId = path[1]
+    if (!/^[A-Za-z0-9_-]{1,96}$/.test(commandId)) {
+      return problemJson({
+        type: "/problems/bad-request",
+        title: "Bad request",
+        status: 400,
+        detail: "Unsupported SeasonalWeather command id.",
+      })
+    }
+    def = {
+      upstreamPath: `/v1/commands/${encodeURIComponent(commandId)}`,
+      capability: "read",
+      methods: ["GET"],
+    }
+  }
+
+  if (!def && path[0] === "diagnostics" && path[1] === "catalog" && path.length === 3) {
+    const code = path[2]
+    if (!/^[A-Za-z0-9_-]{1,96}$/.test(code)) {
+      return problemJson({
+        type: "/problems/bad-request",
+        title: "Bad request",
+        status: 400,
+        detail: "Unsupported SeasonalWeather diagnostic code.",
+      })
+    }
+    def = {
+      upstreamPath: `/v1/diagnostics/catalog/${encodeURIComponent(code)}`,
+      capability: "read",
+      methods: ["GET"],
+    }
+  }
+
   if (!def || !def.methods.includes(req.method as "GET" | "POST" | "DELETE")) {
     return problemJson({
       type: "/problems/not-found",
@@ -130,6 +262,20 @@ async function handle(
   }
 
   try {
+    if (def.public) {
+      const res = await seasonalWeatherPublicFetch(def.upstreamPath)
+      return new NextResponse(res.body, {
+        status: res.status,
+        headers: { "content-type": res.headers.get("content-type") || "text/plain" },
+      })
+    }
+    if (def.stream) {
+      const res = await seasonalWeatherApiStream(def.upstreamPath, { method: req.method }, def.capability)
+      return new NextResponse(res.body, {
+        status: res.status,
+        headers: { "content-type": res.headers.get("content-type") || "text/event-stream" },
+      })
+    }
     let body: BodyInit | undefined
     let headers: HeadersInit | undefined
 

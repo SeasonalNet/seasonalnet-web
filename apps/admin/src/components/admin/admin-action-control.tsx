@@ -53,6 +53,7 @@ type AdminActionControlProps = {
   method?: "GET" | "POST" | "DELETE"
   confirm?: string
   dialogType?: AdminActionDialogType
+  pathSuffix?: string
   label: string
   summary: string
 }
@@ -1349,6 +1350,188 @@ function CycleInsertManagerDialog({ action }: { action: AdminActionControlProps 
   )
 }
 
+function InspectJsonDialog({ action }: { action: AdminActionControlProps }) {
+  const [open, setOpen] = useState(false)
+  const [pending, setPending] = useState(false)
+  const [result, setResult] = useState<string>("")
+
+  async function onOpen() {
+    if (!action.href) return
+    setOpen(true)
+    setPending(true)
+    setResult("")
+    try {
+      const res = await fetchWithTimeout(action.href, { method: "GET", cache: "no-store" })
+      const text = await res.text()
+      if (!res.ok) {
+        setResult(`Request failed: ${res.status}\n${text}`)
+        return
+      }
+      try {
+        setResult(JSON.stringify(JSON.parse(text), null, 2))
+      } catch {
+        setResult(text)
+      }
+    } catch (error) {
+      setResult(error instanceof Error ? error.message : "Request failed.")
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <TriggerButton onClick={() => void onOpen()} />
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{action.label}</DialogTitle>
+          <DialogDescription>{action.summary}</DialogDescription>
+        </DialogHeader>
+        {pending ? <p className="text-sm text-muted-foreground">Loading...</p> : null}
+        {result ? (
+          <pre className="max-h-96 overflow-auto rounded-md border bg-muted/50 p-3 text-xs">{result}</pre>
+        ) : null}
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Close
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function EventsStreamDialog({ action }: { action: AdminActionControlProps }) {
+  const [open, setOpen] = useState(false)
+  const [lines, setLines] = useState<string[]>([])
+  const [running, setRunning] = useState(false)
+
+  async function onOpen() {
+    if (!action.href || !action.href.startsWith("/api/modules/seasonalweather/")) return
+    setOpen(true)
+    setLines([])
+    setRunning(true)
+    try {
+      const res = await fetchWithTimeout(action.href, { cache: "no-store" }, 600_000)
+      if (!res.ok || !res.body) {
+        setLines([`Request failed: ${res.status}`])
+        return
+      }
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        const chunk = decoder.decode(value, { stream: true })
+        setLines((prev) => [...prev.slice(-199), ...chunk.split(/\n/).filter(Boolean)])
+      }
+    } catch (error) {
+      setLines((prev) => [...prev, error instanceof Error ? error.message : "Stream failed."])
+    } finally {
+      setRunning(false)
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <TriggerButton onClick={() => void onOpen()} />
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{action.label}</DialogTitle>
+          <DialogDescription>{action.summary}</DialogDescription>
+        </DialogHeader>
+        <div className="max-h-96 overflow-auto rounded-md border bg-muted/50 p-3 text-xs">
+          {running ? "Listening for events..." : "Stream closed."}
+          {lines.map((line, index) => (
+            <div key={index}>{line}</div>
+          ))}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Close
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function InspectInputDialog({ action }: { action: AdminActionControlProps }) {
+  const [open, setOpen] = useState(false)
+  const [pending, setPending] = useState(false)
+  const [input, setInput] = useState("")
+  const [result, setResult] = useState("")
+
+  async function onSubmit() {
+    if (!action.href || !input.trim() || pending) return
+    const href = `${action.href}${encodeURIComponent(input.trim())}${action.pathSuffix ?? ""}`
+    setPending(true)
+    setResult("")
+    try {
+      if (action.method === "POST") {
+        const ok = await postJsonAction({
+          href,
+          method: "POST",
+          payload: {},
+          loadingMessage: `${action.label} in progress...`,
+          successMessage: `${action.label} accepted.`,
+        })
+        if (ok) setOpen(false)
+        return
+      }
+      const res = await fetchWithTimeout(href, { method: "GET", cache: "no-store" })
+      const text = await res.text()
+      if (!res.ok) {
+        setResult(`Request failed: ${res.status}\n${text}`)
+        return
+      }
+      try {
+        setResult(JSON.stringify(JSON.parse(text), null, 2))
+      } catch {
+        setResult(text)
+      }
+    } catch (error) {
+      setResult(error instanceof Error ? error.message : "Request failed.")
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <TriggerButton />
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{action.label}</DialogTitle>
+          <DialogDescription>{action.summary}</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-2">
+          <Label>Identifier</Label>
+          <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Key or ID" />
+        </div>
+        {pending ? <p className="text-sm text-muted-foreground">Loading...</p> : null}
+        {result ? (
+          <pre className="max-h-96 overflow-auto rounded-md border bg-muted/50 p-3 text-xs">{result}</pre>
+        ) : null}
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Close
+          </Button>
+          <Button onClick={() => void onSubmit()} disabled={pending || !input.trim()}>
+            {pending ? "Working..." : "Run"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 export function AdminActionControl(action: AdminActionControlProps) {
   switch (action.dialogType) {
     case "heightened-mode":
@@ -1367,6 +1550,12 @@ export function AdminActionControl(action: AdminActionControlProps) {
       return <CycleInsertDialog action={action} kind="audio" />
     case "cycle-inserts-manager":
       return <CycleInsertManagerDialog action={action} />
+    case "inspect-json":
+      return <InspectJsonDialog action={action} />
+    case "events-stream":
+      return <EventsStreamDialog action={action} />
+    case "inspect-input":
+      return <InspectInputDialog action={action} />
     default:
       return (
         <AdminActionButton

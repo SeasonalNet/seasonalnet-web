@@ -29,7 +29,6 @@ sidebar-driven control plane.
 - SeasonalPBX
 - SeasonalRadio
 
-
 ## SeasonalWeather backend wiring
 
 The admin app server-side API routes proxy SeasonalWeather control calls. Configure the
@@ -43,7 +42,16 @@ SEASONALWEATHER_CONTROL_TOKEN=...
 SEASONALWEATHER_ORIGINATE_TOKEN=...
 SEASONALWEATHER_INSERTS_TOKEN=... # optional; falls back to CONTROL token
 SEASONALWEATHER_CONFIG_TOKEN=... # optional; falls back to CONTROL token
+SEASONALWEATHER_CLIENT_CREDENTIAL=... # optional; swc_ client credential for /v1/auth/token exchange
+SEASONALWEATHER_AUTH_MODE=legacy # optional; legacy (default) or exchange
 ```
+
+The server-only `exchangeSeasonalWeatherToken` exchanges the client credential
+for a short-lived access token via `POST /v1/auth/token` using the
+`SeasonalClient` authorization scheme. The credential never reaches the
+browser. With `SEASONALWEATHER_AUTH_MODE=exchange`, `seasonalWeatherApi`
+exchanges per capability (cached until expiry) instead of using static
+Bearer tokens.
 
 Do not rely on `127.0.0.1` unless SeasonalWeather is running on the same host as the
 admin Next.js process. For the normal SeasonalNet split-host deployment, point this at

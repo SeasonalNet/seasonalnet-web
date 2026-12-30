@@ -17,6 +17,9 @@ export type AdminActionDialogType =
   | "cycle-insert-text"
   | "cycle-insert-audio"
   | "cycle-inserts-manager"
+  | "inspect-json"
+  | "events-stream"
+  | "inspect-input"
 
 export type AdminAction = {
   label: string
@@ -28,6 +31,8 @@ export type AdminAction = {
   method?: "GET" | "POST" | "DELETE"
   confirm?: string
   dialogType?: AdminActionDialogType
+  /** Appended after the user-supplied identifier for inspect-input dialogs. */
+  pathSuffix?: string
 }
 
 export type AdminGroup = {

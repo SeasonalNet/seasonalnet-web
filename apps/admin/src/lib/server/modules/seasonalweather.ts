@@ -8,12 +8,11 @@ export type SeasonalWeatherOverview = {
   reachable: boolean
   apiVersion: string | null
   healthOk: boolean | null
+  healthState: string | null
   mode: string | null
   heightenedUntil: string | null
   lastProduct: string | null
   liquidsoapReachable: boolean | null
-  liveTimeEnabled: boolean | null
-  rebroadcastEnabled: boolean | null
   queueSizes: {
     nwws: number | null
     cap: number | null
@@ -118,12 +117,11 @@ async function getSeasonalWeatherOverviewFresh(): Promise<SeasonalWeatherOvervie
       reachable: false,
       apiVersion: null,
       healthOk: null,
+      healthState: null,
       mode: null,
       heightenedUntil: null,
       lastProduct: null,
       liquidsoapReachable: null,
-      liveTimeEnabled: null,
-      rebroadcastEnabled: null,
       queueSizes: { nwws: null, cap: null, ern: null },
       inserts: { active: null, nextAirAt: null },
       configHash: null,
@@ -132,7 +130,8 @@ async function getSeasonalWeatherOverviewFresh(): Promise<SeasonalWeatherOvervie
   }
 
   try {
-    const [health, status, insertList] = await Promise.all([
+    const [version, health, status, insertList] = await Promise.all([
+      seasonalWeatherFetch("/v1/version"),
       seasonalWeatherFetch("/v1/health"),
       seasonalWeatherFetch("/v1/status"),
       INSERTS_TOKEN
@@ -149,14 +148,13 @@ async function getSeasonalWeatherOverviewFresh(): Promise<SeasonalWeatherOvervie
     return {
       configured: true,
       reachable: true,
-      apiVersion: health?.api?.version ?? null,
-      healthOk: Boolean(health?.ok),
+      apiVersion: typeof version?.software_version === "string" ? version.software_version : null,
+      healthOk: typeof health?.ready === "boolean" ? health.ready : null,
+      healthState: typeof health?.state === "string" ? health.state : null,
       mode: status?.mode ?? null,
       heightenedUntil: status?.heightened_until ?? null,
       lastProduct: status?.last_product_desc ?? null,
       liquidsoapReachable: typeof status?.liquidsoap_telnet_reachable === "boolean" ? status.liquidsoap_telnet_reachable : null,
-      liveTimeEnabled: typeof status?.live_time_enabled === "boolean" ? status.live_time_enabled : null,
-      rebroadcastEnabled: typeof status?.rebroadcast_enabled === "boolean" ? status.rebroadcast_enabled : null,
       queueSizes: {
         nwws: typeof status?.nwws_queue_size === "number" ? status.nwws_queue_size : null,
         cap: typeof status?.cap_queue_size === "number" ? status.cap_queue_size : null,
@@ -174,12 +172,11 @@ async function getSeasonalWeatherOverviewFresh(): Promise<SeasonalWeatherOvervie
       reachable: false,
       apiVersion: null,
       healthOk: null,
+      healthState: null,
       mode: null,
       heightenedUntil: null,
       lastProduct: null,
       liquidsoapReachable: null,
-      liveTimeEnabled: null,
-      rebroadcastEnabled: null,
       queueSizes: { nwws: null, cap: null, ern: null },
       inserts: { active: null, nextAirAt: null },
       configHash: null,

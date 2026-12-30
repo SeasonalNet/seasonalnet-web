@@ -2,8 +2,15 @@ import {
   Activity,
   AlertTriangle,
   AudioLines,
+  BookOpen,
+  CalendarClock,
+  Eye,
+  FileSearch,
+  List,
+  Radio,
   RefreshCcw,
   Siren,
+  Stethoscope,
   Upload,
   Waves,
   Wrench,
@@ -11,16 +18,6 @@ import {
 
 import type { AdminModule, AdminStatusItem, ModuleTone } from "../types"
 import type { SeasonalWeatherOverview } from "../../server/modules/seasonalweather"
-
-function boolLabel(value: boolean | null, on = "Enabled", off = "Disabled") {
-  if (value === null) return "Unknown"
-  return value ? on : off
-}
-
-function boolTone(value: boolean | null): ModuleTone {
-  if (value === null) return "muted"
-  return value ? "success" : "warning"
-}
 
 function reachabilityTone(value: boolean): ModuleTone {
   return value ? "success" : "danger"
@@ -42,6 +39,17 @@ function insertSummary(overview: SeasonalWeatherOverview) {
 function shortHash(hash: string | null) {
   if (!hash) return "Unknown"
   return `${hash.slice(0, 12)}…`
+}
+
+function healthTone(overview: SeasonalWeatherOverview): ModuleTone {
+  if (overview.healthOk === null) return "muted"
+  return overview.healthOk ? "success" : "danger"
+}
+
+function healthLabel(overview: SeasonalWeatherOverview) {
+  if (overview.healthState) return overview.healthState
+  if (overview.healthOk === null) return "Unknown"
+  return overview.healthOk ? "ready" : "not ready"
 }
 
 function seasonalWeatherStatus(overview: SeasonalWeatherOverview): AdminStatusItem[] {
@@ -84,14 +92,9 @@ function seasonalWeatherStatus(overview: SeasonalWeatherOverview): AdminStatusIt
       tone: overview.inserts.active && overview.inserts.active > 0 ? "warning" : "muted",
     },
     {
-      label: "Live time",
-      value: boolLabel(overview.liveTimeEnabled, "Enabled", "Disabled"),
-      tone: boolTone(overview.liveTimeEnabled),
-    },
-    {
-      label: "Rebroadcast",
-      value: boolLabel(overview.rebroadcastEnabled, "Enabled", "Disabled"),
-      tone: boolTone(overview.rebroadcastEnabled),
+      label: "Health",
+      value: healthLabel(overview),
+      tone: healthTone(overview),
     },
     {
       label: "Last product",
@@ -191,6 +194,97 @@ export function buildSeasonalWeatherModule(
             method: "DELETE",
             confirm: "Return SeasonalWeather to normal mode?",
           },
+          {
+            label: "Cycle plan",
+            summary: "Inspect the deterministic normal and focus cycle plan.",
+            icon: CalendarClock,
+            state: liveActionState,
+            href: "/api/modules/seasonalweather/cycle/plan",
+            method: "GET",
+            dialogType: "inspect-json",
+          },
+          {
+            label: "Cycle preview",
+            summary: "Preview the current cycle selection without side effects.",
+            icon: Eye,
+            state: liveActionState,
+            href: "/api/modules/seasonalweather/cycle/preview",
+            method: "GET",
+            dialogType: "inspect-json",
+          },
+          {
+            label: "Segments",
+            summary: "List authoritative static segments and runtime provenance.",
+            icon: List,
+            state: liveActionState,
+            href: "/api/modules/seasonalweather/segments",
+            method: "GET",
+            dialogType: "inspect-json",
+          },
+          {
+            label: "Diagnostics",
+            summary: "Inspect active diagnostics and their history.",
+            icon: Stethoscope,
+            state: liveActionState,
+            href: "/api/modules/seasonalweather/diagnostics/active",
+            method: "GET",
+            dialogType: "inspect-json",
+          },
+          {
+            label: "Segment detail",
+            summary: "Inspect one segment and its bounded provenance by key.",
+            icon: Eye,
+            state: liveActionState,
+            href: "/api/modules/seasonalweather/segments/",
+            method: "GET",
+            dialogType: "inspect-input",
+          },
+          {
+            label: "Refresh segment",
+            summary: "Request an asynchronous refresh for one segment by key.",
+            icon: RefreshCcw,
+            state: liveActionState,
+            href: "/api/modules/seasonalweather/segments/",
+            method: "POST",
+            dialogType: "inspect-input",
+            pathSuffix: "/refresh",
+          },
+          {
+            label: "Command detail",
+            summary: "Inspect a command snapshot by command ID.",
+            icon: FileSearch,
+            state: liveActionState,
+            href: "/api/modules/seasonalweather/commands/",
+            method: "GET",
+            dialogType: "inspect-input",
+          },
+          {
+            label: "Diagnostics history",
+            summary: "Inspect the diagnostics history.",
+            icon: Stethoscope,
+            state: liveActionState,
+            href: "/api/modules/seasonalweather/diagnostics/history",
+            method: "GET",
+            dialogType: "inspect-json",
+          },
+          {
+            label: "Diagnostic code",
+            summary: "Inspect one diagnostic catalog entry by code.",
+            icon: Stethoscope,
+            state: liveActionState,
+            href: "/api/modules/seasonalweather/diagnostics/catalog/",
+            method: "GET",
+            dialogType: "inspect-input",
+          },
+          {
+            label: "Live events",
+            summary: "Stream command and control-plane events (SSE).",
+            icon: Radio,
+            state: liveActionState,
+            href: "/api/modules/seasonalweather/events",
+            method: "GET",
+            dialogType: "events-stream",
+          },
         ],
       },
       {
@@ -243,6 +337,42 @@ export function buildSeasonalWeatherModule(
             href: "/api/modules/seasonalweather/config/reload",
             method: "POST",
             confirm: "Reload SeasonalWeather config now?",
+          },
+          {
+            label: "Config summary",
+            summary: "Inspect the effective config summary.",
+            icon: FileSearch,
+            state: liveActionState,
+            href: "/api/modules/seasonalweather/config/summary",
+            method: "GET",
+            dialogType: "inspect-json",
+          },
+          {
+            label: "Config effective",
+            summary: "Inspect the fully resolved effective config.",
+            icon: BookOpen,
+            state: liveActionState,
+            href: "/api/modules/seasonalweather/config/effective",
+            method: "GET",
+            dialogType: "inspect-json",
+          },
+          {
+            label: "Config schema",
+            summary: "Inspect the published config schema.",
+            icon: BookOpen,
+            state: liveActionState,
+            href: "/api/modules/seasonalweather/config/schema",
+            method: "GET",
+            dialogType: "inspect-json",
+          },
+          {
+            label: "Validate config",
+            summary: "Validate the configured candidate without changing runtime state.",
+            icon: Wrench,
+            state: liveActionState,
+            href: "/api/modules/seasonalweather/config/validate",
+            method: "POST",
+            confirm: "Validate the SeasonalWeather config candidate now?",
           },
         ],
       },
